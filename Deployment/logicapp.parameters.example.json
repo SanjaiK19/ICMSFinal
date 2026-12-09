@@ -1,0 +1,20 @@
+{
+  "functionUrl": {
+    "value": "https://YOUR-FUNCTION-HOST/api/claims/process"
+  },
+  "functionKey": {
+    "value": "SET_SECURELY_DO_NOT_COMMIT"
+  },
+  "requestSubjectPrefix": {
+    "value": "/blobServices/default/containers/claims/blobs/requests/"
+  },
+  "$connections": {
+    "value": {
+      "office365": {
+        "connectionId": "/subscriptions/YOUR-SUBSCRIPTION/resourceGroups/YOUR-RG/providers/Microsoft.Web/connections/YOUR-OFFICE365-CONNECTION",
+        "connectionName": "YOUR-OFFICE365-CONNECTION",
+        "id": "/subscriptions/YOUR-SUBSCRIPTION/providers/Microsoft.Web/locations/YOUR-REGION/managedApis/office365"
+      }
+    }
+  }
+}

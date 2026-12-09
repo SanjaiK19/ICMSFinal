@@ -1,0 +1,184 @@
+﻿@model ClaimDto
+
+@{
+    ViewData["Title"] = "Review Claim";
+
+    var latestDocuments = Model.Documents
+        .Where(d =>
+            d.SubmissionId.HasValue &&
+            d.SubmissionId == Model.LatestSubmissionId)
+        .ToList();
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 900px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary">
+                Review Claim @Model.ClaimReference
+            </h2>
+
+            <dl class="row mt-4">
+
+                <dt class="col-sm-4">Policy</dt>
+                <dd class="col-sm-8">@Model.PolicyNumber</dd>
+
+                <dt class="col-sm-4">Incident Date</dt>
+                <dd class="col-sm-8">
+                    @Model.IncidentDate.ToString("dd MMM yyyy")
+                </dd>
+
+                <dt class="col-sm-4">Claim Amount</dt>
+                <dd class="col-sm-8">
+                    ₹@Model.ClaimAmount.ToString("N2")
+                </dd>
+
+                <dt class="col-sm-4">Remaining Coverage</dt>
+                <dd class="col-sm-8">
+                    ₹@Model.RemainingPolicyLimit.ToString("N2")
+                </dd>
+
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+
+                <dt class="col-sm-4">Submission Attempt</dt>
+                <dd class="col-sm-8">@Model.SubmissionVersion</dd>
+
+            </dl>
+
+            <hr />
+
+            <h5>Latest Supporting Documents</h5>
+
+            @if (!latestDocuments.Any())
+            {
+                <div class="alert alert-warning">
+                    No evidence is available for this submission.
+                </div>
+            }
+
+            @foreach (var document in latestDocuments)
+            {
+                <div class="border rounded p-3 mb-2">
+
+                    <span class="fw-semibold">
+                        @document.OriginalFileName
+                    </span>
+
+                    <a asp-controller="Claims"
+                       asp-action="DownloadDocument"
+                       asp-route-id="@Model.ClaimId"
+                       asp-route-documentId="@document.ClaimDocumentId"
+                       class="btn btn-sm btn-outline-primary ms-2">
+                        Download Evidence
+                    </a>
+
+                </div>
+            }
+
+            <a asp-controller="Claims"
+               asp-action="Details"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-sm btn-outline-secondary mt-2">
+                View Full Claim History
+            </a>
+
+            <hr />
+
+            <form asp-action="Review"
+                  asp-route-id="@Model.ClaimId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input type="hidden"
+                       name="RowVersion"
+                       value="@Model.RowVersion" />
+
+                <div class="form-check mb-3">
+
+                    <input type="checkbox"
+                           id="DocumentsVerified"
+                           name="DocumentsVerified"
+                           value="true"
+                           class="form-check-input" />
+
+                    <label for="DocumentsVerified"
+                           class="form-check-label">
+                        I have inspected the latest
+                        supporting documents.
+                    </label>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label for="Action"
+                           class="form-label">
+                        Review Action
+                    </label>
+
+                    <select id="Action"
+                            name="Action"
+                            class="form-select"
+                            required>
+
+                        <option value="">
+                            -- Select Review Action --
+                        </option>
+
+                        <option value="1">
+                            Recommend Approval
+                        </option>
+
+                        <option value="2">
+                            Recommend Rejection
+                        </option>
+
+                        <option value="3">
+                            Request Document Correction
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label for="Remarks"
+                           class="form-label">
+                        Review Remarks / Correction Reason
+                    </label>
+
+                    <textarea name="Remarks"
+                              id="Remarks"
+                              rows="5"
+                              maxlength="300"
+                              class="form-control"
+                              required></textarea>
+
+                </div>
+
+                <div class="alert alert-info">
+                    Your recommendation does not directly approve
+                    or reject the claim. The Claims Administrator
+                    makes the final decision.
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Submit Review
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+</div>

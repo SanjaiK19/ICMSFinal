@@ -1,0 +1,122 @@
+﻿@model ClaimDto
+
+@{
+    bool isResubmission =
+        Model.Status ==
+            nameof(ClaimStatus.CorrectionRequired);
+
+    var newDocuments = Model.Documents
+        .Where(d => !d.SubmissionId.HasValue)
+        .ToList();
+
+    ViewData["Title"] = isResubmission
+        ? "Resubmit Claim"
+        : "Submit Claim";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary">
+                @(isResubmission
+                                ? "Confirm Claim Resubmission"
+                                : "Confirm Claim Submission")
+            </h2>
+
+            <dl class="row mt-4">
+
+                <dt class="col-sm-4">Claim Reference</dt>
+                <dd class="col-sm-8">@Model.ClaimReference</dd>
+
+                <dt class="col-sm-4">Policy</dt>
+                <dd class="col-sm-8">@Model.PolicyNumber</dd>
+
+                <dt class="col-sm-4">Claim Amount</dt>
+                <dd class="col-sm-8">
+                    ₹@Model.ClaimAmount.ToString("N2")
+                </dd>
+
+                <dt class="col-sm-4">Submission Attempt</dt>
+                <dd class="col-sm-8">
+                    @(Model.SubmissionVersion + 1)
+                </dd>
+
+                <dt class="col-sm-4">New Documents</dt>
+                <dd class="col-sm-8">@newDocuments.Count</dd>
+
+            </dl>
+
+            @if (isResubmission)
+            {
+                <div class="alert alert-warning">
+                    <strong>Correction Requested:</strong>
+                    @Model.DecisionReason
+                </div>
+            }
+
+            @if (!newDocuments.Any())
+            {
+                <div class="alert alert-danger">
+                    Upload at least one new supporting
+                    document before continuing.
+                </div>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.ClaimId"
+                   class="btn btn-primary">
+                    Upload Documents
+                </a>
+            }
+            else
+            {
+                <h5>Documents for this submission</h5>
+
+                <ul class="mb-4">
+
+                    @foreach (var document in newDocuments)
+                    {
+                        <li>@document.OriginalFileName</li>
+                    }
+
+            </ul>
+
+            <div class="alert alert-info">
+                Submitted evidence will be preserved
+                as part of your claim history.
+                Your claim will undergo validation.
+            </div>
+
+            <form asp-action="Submit"
+                  asp-route-id="@Model.ClaimId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input type="hidden"
+                       name="rowVersion"
+                       value="@Model.RowVersion" />
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    @(isResubmission
+                                        ? "Confirm Resubmission"
+                                        : "Confirm Submission")
+
+                </button>
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.ClaimId"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+                        }
+
+        </div>
+    </div>
+</div>

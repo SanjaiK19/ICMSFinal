@@ -1,0 +1,308 @@
+﻿@model ClaimReportViewModel
+
+@{
+    ViewData["Title"] = "Claim Reports";
+}
+
+<div class="container py-4">
+
+    <div class="cs-page-header mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-primary">
+                Claim Reports
+            </h2>
+
+            <p class="text-muted mb-0">
+                Filter, analyze and export insurance claims.
+            </p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a asp-action="PolicyUtilization"
+               class="btn btn-outline-primary">
+                Policy Utilization
+            </a>
+
+            <a asp-action="ReviewerWorkload"
+               class="btn btn-outline-primary">
+                Reviewer Workload
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Report Filters -->
+
+    <div class="cs-panel mb-4">
+
+        <h5 class="fw-bold mb-3">Report Filters</h5>
+
+        <form asp-action="Index"
+              method="get">
+
+            <div asp-validation-summary="All"
+                 class="text-danger mb-3">
+            </div>
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-xl-3">
+
+                    <label for="Status"
+                           class="form-label">
+                        Claim Status
+                    </label>
+
+                    <select name="Status"
+                            id="Status"
+                            asp-items="Model.StatusOptions"
+                            class="form-select">
+
+                        <option value="">
+                            All Statuses
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <label for="PolicyTypeId"
+                           class="form-label">
+                        Policy Type
+                    </label>
+
+                    <select name="PolicyTypeId"
+                            id="PolicyTypeId"
+                            asp-items="Model.PolicyTypes"
+                            class="form-select">
+
+                        <option value="">
+                            All Policy Types
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <label for="FromDate"
+                           class="form-label">
+                        From Date
+                    </label>
+
+                    <input type="date"
+                           name="FromDate"
+                           id="FromDate"
+                           value="@(Model.Filter.FromDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+
+                </div>
+
+                <div class="col-md-6 col-xl-3">
+
+                    <label for="ToDate"
+                           class="form-label">
+                        To Date
+                    </label>
+
+                    <input type="date"
+                           name="ToDate"
+                           id="ToDate"
+                           value="@(Model.Filter.ToDate?.ToString("yyyy-MM-dd"))"
+                           class="form-control" />
+
+                </div>
+
+            </div>
+
+            <p class="text-muted small mt-3">
+                Date filters use the claim creation date in UTC.
+                Both selected dates are inclusive.
+                Maximum 2,000 records per report.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Generate Report
+                </button>
+
+                <button type="submit"
+                        formaction="@Url.Action("ExportCsv", "Reports")"
+                        class="btn btn-success">
+                    Export CSV
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    @if (ViewData.ModelState.IsValid)
+    {
+        <!-- Filtered Report Statistics -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="cs-stat">
+
+                    <small>Matching Claims</small>
+
+                    <h3 class="cs-stat-value text-primary">
+                        @Model.TotalRecords
+                    </h3>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="cs-stat">
+
+                    <small>Total Requested Amount</small>
+
+                    <h3 class="cs-stat-value">
+                        ₹@Model.TotalClaimAmount.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="cs-stat">
+
+                    <small>Total Approved Amount</small>
+
+                    <h3 class="cs-stat-value text-success">
+                        ₹@Model.TotalApprovedAmount.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Report Results -->
+
+        <div class="cs-panel mb-4">
+
+            <h5 class="fw-bold mb-3">Report Results</h5>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle cs-table">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Reference</th>
+                            <th>Policy</th>
+                            <th>Policy Type</th>
+                            <th>Policyholder</th>
+                            <th>Created (UTC)</th>
+                            <th>Claim Amount</th>
+                            <th>Approved Amount</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var claim in Model.Claims)
+                        {
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @claim.ClaimReference
+                                </td>
+
+                                <td>@claim.PolicyNumber</td>
+
+                                <td>@claim.PolicyType</td>
+
+                                <td>@claim.PolicyholderName</td>
+
+                                <td>
+                                    @claim.CreatedAt.UtcDateTime.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    ₹@claim.ClaimAmount.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @(claim.ApprovedAmount.HasValue
+                                                                ? $"₹{claim.ApprovedAmount.Value:N2}"
+                                                                : "—")
+                        </td>
+
+                                <td>
+                                    @claim.Status
+                                </td>
+
+                                <td>
+
+                                    <a asp-controller="Claims"
+                                       asp-action="Details"
+                                       asp-route-id="@claim.ClaimId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                                        }
+
+                        @if (!Model.Claims.Any())
+                        {
+                            <tr>
+                                <td colspan="9"
+                                    class="text-center text-muted py-4">
+                                    No claims match the selected filters.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    }
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+
+</div>

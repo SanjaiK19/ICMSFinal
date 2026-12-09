@@ -1,0 +1,86 @@
+﻿@model InsuranceClaimManagement.DTOs.UserDto
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary mb-4">
+                User Details
+            </h2>
+
+            <dl class="row">
+
+                <dt class="col-sm-3">User ID</dt>
+                <dd class="col-sm-9">@Model.Id</dd>
+
+                <dt class="col-sm-3">Full Name</dt>
+                <dd class="col-sm-9">@Model.FullName</dd>
+
+                <dt class="col-sm-3">Email Address</dt>
+                <dd class="col-sm-9">@Model.Email</dd>
+
+                <dt class="col-sm-3">Assigned Role</dt>
+
+                <dd class="col-sm-9">
+
+                    @foreach (var role in Model.Roles)
+                    {
+                        <span class="badge bg-primary">
+                            @role
+                        </span>
+                    }
+
+                </dd>
+
+                <dt class="col-sm-3">Account Status</dt>
+
+                <dd class="col-sm-9">
+
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">
+                            Inactive
+                        </span>
+                    }
+
+                </dd>
+
+                <dt class="col-sm-3">Created At</dt>
+
+                <dd class="col-sm-9">
+                    @Model.CreatedAt.UtcDateTime.ToString("dd MMM yyyy HH:mm 'UTC'")
+                </dd>
+
+            </dl>
+
+            @if (Model.CanManage)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+                    Edit User
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="btn btn-secondary">
+                Back to Users
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,85 @@
+﻿@model CreateClaimViewModel
+
+@{
+    ViewData["Title"] = "Create Claim";
+
+    var policies =
+        (IEnumerable<SelectListItem>)ViewData["Policies"]!;
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary">
+                Create Insurance Claim
+            </h2>
+
+            <p class="text-muted">
+                Enter claim details and save your draft.
+            </p>
+
+            @if (!policies.Any())
+            {
+                <div class="alert alert-warning">
+                    You have no currently valid active policies
+                    available for selection.
+                </div>
+            }
+
+            <form asp-action="Create"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <div class="mb-3">
+
+                    <label asp-for="PolicyId"
+                           class="form-label"></label>
+
+                    <select asp-for="PolicyId"
+                            asp-items="policies"
+                            class="form-select">
+
+                        <option value="">
+                            -- Select Insurance Policy --
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="PolicyId"
+                          class="text-danger"></span>
+
+                </div>
+
+                <partial name="_Fields" model="Model" />
+
+                <div class="alert alert-info">
+                    Save the draft first. You can upload receipts
+                    or supporting documents on the details page
+                    before submitting the claim.
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Save Draft
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

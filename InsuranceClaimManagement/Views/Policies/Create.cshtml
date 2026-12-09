@@ -1,0 +1,53 @@
+﻿@model CreatePolicyViewModel
+
+@{
+    ViewData["Title"] = "Create Policy";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary">
+                Create Insurance Policy
+            </h2>
+
+            <p class="text-muted">
+                Assign an insurance policy to a policyholder.
+            </p>
+
+            <form asp-action="Create"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <partial name="_Form" model="Model" />
+
+                <div class="alert alert-info">
+                    New policies are created with Active status.
+                    Remaining coverage is initially equal to
+                    the total coverage limit.
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Create Policy
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,42 @@
+﻿@model PolicyTypeViewModel
+
+@{
+    ViewData["Title"] = "Create Policy Type";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 650px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary mb-4">
+                Create Policy Type
+            </h2>
+
+            <form asp-action="Create"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <partial name="_Form" model="Model" />
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Create
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

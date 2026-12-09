@@ -1,0 +1,68 @@
+﻿@model ClaimFieldsDto
+
+<div asp-validation-summary="All"
+     class="text-danger mb-3"></div>
+
+<div class="mb-3">
+
+    <label asp-for="ClaimReference"
+           class="form-label"></label>
+
+    <input asp-for="ClaimReference"
+           class="form-control"
+           placeholder="Example: CLM-001" />
+
+    <span asp-validation-for="ClaimReference"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="IncidentDate"
+           class="form-label"></label>
+
+    <input asp-for="IncidentDate"
+           type="date"
+           asp-format="{0:yyyy-MM-dd}"
+           class="form-control" />
+
+    <span asp-validation-for="IncidentDate"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="ClaimAmount"
+           class="form-label">
+        Claim Amount (₹)
+    </label>
+
+    <input asp-for="ClaimAmount"
+           type="number"
+           step="0.01"
+           min="0.01"
+           class="form-control" />
+
+    <span asp-validation-for="ClaimAmount"
+          class="text-danger"></span>
+
+</div>
+
+<div class="mb-3">
+
+    <label asp-for="Description"
+           class="form-label"></label>
+
+    <textarea asp-for="Description"
+              class="form-control"
+              rows="5"
+              maxlength="1000"
+              placeholder="Describe the incident and claim expenses">
+    </textarea>
+
+    <span asp-validation-for="Description"
+          class="text-danger"></span>
+
+</div>

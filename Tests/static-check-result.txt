@@ -1,0 +1,1 @@
+PASS: 31 interface operations represented by MVC API proxies; JSON/XML parse; no MVC database registration; API does not reference MVC; Function included; no configured signing key.

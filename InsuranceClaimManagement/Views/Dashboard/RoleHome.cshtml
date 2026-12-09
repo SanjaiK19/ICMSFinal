@@ -1,0 +1,167 @@
+﻿@model string
+
+@using InsuranceClaimManagement.Constants
+
+@{
+    ViewData["Title"] = Model + " Dashboard";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="text-primary fw-bold">
+                @Model Dashboard
+            </h2>
+
+            <p class="text-muted">
+                Welcome, @User.Identity?.Name
+            </p>
+
+            <span class="badge bg-success">
+                Authentication Successful
+            </span>
+
+        </div>
+
+    </div>
+
+
+    @if (User.IsInRole(RolesNames.Admin))
+    {
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Manage Users</h5>
+                        <p class="text-muted">
+                            Manage policyholder and reviewer accounts.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Manage Policies</h5>
+                        <p class="text-muted">
+                            Manage insurance policies and types.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Manage Claims</h5>
+                        <p class="text-muted">
+                            Assign, approve and reject claims.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+
+    @if (User.IsInRole(RolesNames.Policyholder))
+    {
+        <div class="row g-3">
+
+            
+
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>My Policies</h5>
+                        <p class="text-muted">
+                            View assigned insurance policies.
+                        </p>
+                        <a asp-controller="Policies"
+                           asp-action="MyPolicies"
+                           class="btn btn-primary">
+                            View My Policies
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Submit Claim</h5>
+                        <p class="text-muted">
+                            Create an insurance claim.
+                        </p>
+                        <a asp-controller="Claims"
+                           asp-action="Create"
+                           class="btn btn-primary">
+
+                            Create Claim
+
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Claim History</h5>
+                        
+                        <p class="text-muted">
+                            Track submitted insurance claims.
+                        </p>
+                        <a asp-controller="Claims"
+                           asp-action="Index"
+                           class="btn btn-outline-primary">
+
+                            View My Claims
+
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+
+    @if (User.IsInRole(RolesNames.Reviewer))
+    {
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Assigned Claims</h5>
+                        <p class="text-muted">
+                            View claims assigned for review.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5>Review History</h5>
+                        <p class="text-muted">
+                            View completed claim reviews.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+</div>

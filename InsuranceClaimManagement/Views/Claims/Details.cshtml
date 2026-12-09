@@ -1,0 +1,455 @@
+﻿@model ClaimDto
+
+@{
+    ViewData["Title"] = "Claim Details";
+
+    bool isPolicyholder =
+    User.IsInRole(RolesNames.Policyholder);
+
+    bool isAdmin =
+        User.IsInRole(RolesNames.Admin);
+
+    bool isReviewer =
+        User.IsInRole(RolesNames.Reviewer);
+
+    bool canEdit =
+        isPolicyholder &&
+        Model.Status == nameof(ClaimStatus.Draft);
+
+    bool canUpload =
+        isPolicyholder &&
+        (Model.Status == nameof(ClaimStatus.Draft) ||
+         Model.Status == nameof(ClaimStatus.CorrectionRequired));
+
+    bool canSubmit = canUpload;
+
+    bool canAssign =
+        isAdmin &&
+        (Model.Status == nameof(ClaimStatus.PendingReview) ||
+         Model.Status == nameof(ClaimStatus.UnderReview));
+
+    bool canReview =
+        isReviewer &&
+        Model.Status == nameof(ClaimStatus.UnderReview);
+
+    bool canDecide =
+        isAdmin &&
+        Model.Status == nameof(ClaimStatus.Reviewed);
+
+    int pendingDocumentCount = Model.Documents.Count(
+        d => !d.SubmissionId.HasValue);
+
+    var statusClass = Model.Status switch
+    {
+        "Approved" => "bg-success",
+
+        "Rejected" => "bg-danger",
+
+        "PendingReview" => "bg-warning text-dark",
+
+        "UnderReview" => "bg-primary",
+
+        "Processing" => "bg-info text-dark",
+
+        "CorrectionRequired" => "bg-warning text-dark",
+
+        "Reviewed" => "bg-info text-dark",
+
+        "ProcessingFailed" => "bg-danger",
+
+        _ => "bg-secondary"
+    };
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center mb-3">
+
+        <div>
+            <h2 class="fw-bold text-primary">
+                Claim @Model.ClaimReference
+            </h2>
+
+            <p class="text-muted">
+                Policy @Model.PolicyNumber
+            </p>
+        </div>
+
+        <span class="badge @statusClass fs-6">
+            @Model.Status
+        </span>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (Model.Status == nameof(ClaimStatus.CorrectionRequired))
+    {
+        <div class="alert alert-warning">
+
+            <h5>Document Correction Required</h5>
+
+            <p>
+                @Model.DecisionReason
+            </p>
+
+            @if (isPolicyholder)
+            {
+                <p class="mb-0">
+                    Upload the requested corrected evidence
+                    and resubmit your claim.
+                </p>
+            }
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(Model.DecisionReason))
+    {
+        <div class="alert alert-warning">
+            <strong>Decision Reason:</strong>
+            @Model.DecisionReason
+        </div>
+    }
+
+
+    <!-- Claim Details -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <small>Claim Amount</small>
+
+                        <h4 class="text-primary">
+                            ₹@Model.ClaimAmount.ToString("N2")
+                        </h4>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <small>Approved Amount</small>
+
+                        <h4>
+                            @(Model.ApprovedAmount.HasValue
+                                                        ? "₹" + Model.ApprovedAmount.Value.ToString("N2")
+                                                        : "—")
+                        </h4>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="border rounded p-3">
+                        <small>Remaining Policy Limit</small>
+
+                        <h4 class="text-success">
+                            ₹@Model.RemainingPolicyLimit.ToString("N2")
+                        </h4>
+                    </div>
+                </div>
+
+            </div>
+
+            <dl class="row">
+
+                <dt class="col-md-3">Incident Date</dt>
+
+                <dd class="col-md-9">
+                    @Model.IncidentDate.ToString("dd MMM yyyy")
+                </dd>
+
+                <dt class="col-md-3">Description</dt>
+
+                <dd class="col-md-9">
+                    @Model.Description
+                </dd>
+
+                <dt class="col-md-3">Submitted At</dt>
+
+                <dd class="col-md-9">
+                    @(Model.SubmittedAt.HasValue
+                                        ? Model.SubmittedAt.Value.UtcDateTime.ToString("dd MMM yyyy HH:mm 'UTC'")
+                                        : "Not submitted")
+                </dd>
+
+                <dt class="col-md-3">Submission ID</dt>
+
+                <dd class="col-md-9 text-break">
+                    @(Model.LatestSubmissionId?.ToString()
+                                        ?? "Not generated")
+                </dd>
+
+            </dl>
+
+            @if (canEdit)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.ClaimId"
+                   class="btn btn-outline-primary">
+                    Edit Draft
+                </a>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- Supporting Documents -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-semibold mb-3">
+                Supporting Documents
+            </h4>
+
+            @if (!Model.Documents.Any())
+            {
+                <p class="text-muted">
+                    No supporting documents uploaded.
+                </p>
+            }
+
+            @foreach (var document in Model.Documents)
+            {
+                <div class="d-flex justify-content-between
+                                align-items-center flex-wrap
+                                border rounded p-3 mb-2">
+
+                    <div class="text-break">
+
+                        <strong>
+                            @document.OriginalFileName
+                        </strong>
+
+                        <div class="text-muted small">
+                            @((document.FileSizeBytes / 1024.0).ToString("N1")) KB
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <a asp-action="DownloadDocument"
+                           asp-route-id="@Model.ClaimId"
+                           asp-route-documentId="@document.ClaimDocumentId"
+                           class="btn btn-sm btn-outline-primary">
+                            Download
+                        </a>
+
+                        @if (canUpload && !document.SubmissionId.HasValue)
+                        {
+                            <form asp-action="RemoveDocument"
+                                  asp-route-id="@Model.ClaimId"
+                                  asp-antiforgery="true"
+                                  method="post"
+                                  class="d-inline">
+
+                                <input type="hidden"
+                                       name="documentId"
+                                       value="@document.ClaimDocumentId" />
+
+                                <input type="hidden"
+                                       name="rowVersion"
+                                       value="@Model.RowVersion" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Remove this document?');">
+                                    Remove
+                                </button>
+
+                            </form>
+                        }
+
+                    </div>
+
+                </div>
+            }
+
+            @if (canUpload && pendingDocumentCount < 5)
+            {
+                <form asp-action="UploadDocument"
+                      asp-route-id="@Model.ClaimId"
+                      asp-antiforgery="true"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="border rounded p-3 mt-3">
+
+                    <input type="hidden"
+                           name="rowVersion"
+                           value="@Model.RowVersion" />
+
+                    <label for="file"
+                           class="form-label">
+                        Upload Supporting Document
+                    </label>
+
+                    <input type="file"
+                           id="file"
+                           name="file"
+                           accept=".pdf,.jpg,.jpeg,.png"
+                           class="form-control"
+                           required />
+
+                    <small class="text-muted">
+                        PDF, JPG or PNG. Maximum 5 MB per file.
+                        Up to five new documents per submission attempt.
+                    </small>
+
+                    <div class="mt-3">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Upload Document
+                        </button>
+
+                    </div>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- Claim Status History -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-semibold mb-4">
+                Claim Status History
+            </h4>
+
+            @foreach (var history in Model.StatusHistory)
+            {
+                <div class="border-start border-primary
+                                border-3 ps-3 pb-3 mb-2">
+
+                    <h6 class="text-primary fw-bold">
+                        @history.NewStatus
+                    </h6>
+
+                    <small class="text-muted">
+                        @history.ChangedAt.UtcDateTime.ToString("dd MMM yyyy HH:mm:ss 'UTC'")
+                    </small>
+
+                    <p class="mb-0 mt-1">
+                        @history.Remarks
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- Claim Actions -->
+    <!-- Claim Actions -->
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+
+        @if (canSubmit)
+        {
+            <a asp-controller="Claims"
+               asp-action="Submit"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-success">
+
+                @(Model.Status ==
+                            nameof(ClaimStatus.CorrectionRequired)
+                            ? "Resubmit Claim"
+                            : "Submit Claim")
+
+        </a>
+                }
+
+        @if (canEdit)
+        {
+            <a asp-controller="Claims"
+               asp-action="Delete"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-outline-danger">
+                Delete Draft
+            </a>
+        }
+
+        @if (canAssign)
+        {
+            <a asp-controller="ClaimAdministration"
+               asp-action="Assign"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-primary">
+
+                @(Model.Status ==
+                            nameof(ClaimStatus.UnderReview)
+                            ? "Reassign Reviewer"
+                            : "Assign Reviewer")
+
+        </a>
+                }
+
+        @if (canReview)
+        {
+            <a asp-controller="Reviews"
+               asp-action="Review"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-primary">
+                Review Claim
+            </a>
+        }
+
+        @if (canDecide)
+        {
+            <a asp-controller="ClaimAdministration"
+               asp-action="Decide"
+               asp-route-id="@Model.ClaimId"
+               class="btn btn-success">
+                Approve / Reject Claim
+            </a>
+        }
+
+        @if (isReviewer)
+        {
+            <a asp-controller="Reviews"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to Assigned Claims
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Claims"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to Claims
+            </a>
+        }
+
+    </div>
+
+</div>

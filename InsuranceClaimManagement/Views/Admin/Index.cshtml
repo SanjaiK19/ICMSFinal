@@ -1,0 +1,235 @@
+﻿@model DashboardSummaryDto
+
+@{
+    ViewData["Title"] = "Administrator Dashboard";
+
+    var claimCards = new[]
+    {
+        ("Total Claims",
+            Model.TotalClaims.ToString(), "text-primary"),
+
+        ("Pending Review",
+            Model.PendingClaims.ToString(), "text-warning"),
+
+        ("Under Review",
+            Model.UnderReviewClaims.ToString(), "text-primary"),
+
+        ("Awaiting Correction",
+            Model.CorrectionClaims.ToString(), "text-warning"),
+
+        ("Awaiting Decision",
+            Model.ReviewedClaims.ToString(), "text-primary"),
+
+        ("Approved Claims",
+            Model.ApprovedClaims.ToString(), "text-success"),
+
+        ("Rejected Claims",
+            Model.RejectedClaims.ToString(), "text-danger"),
+
+        ("Total Approved Amount",
+            $"₹{Model.TotalApprovedAmount:N2}", "text-success")
+    };
+
+    var userCards = new[]
+    {
+        ("Total Users", Model.TotalUsers),
+        ("Active Users", Model.ActiveUsers),
+        ("Inactive Users", Model.InactiveUsers),
+        ("Policyholders", Model.TotalPolicyholders),
+        ("Reviewers", Model.TotalReviewers),
+        ("Administrators", Model.TotalAdministrators)
+    };
+
+    var modules = new[]
+    {
+        ("Users", "Index", "Manage Users",
+            "Create and manage user accounts."),
+
+        ("PolicyTypes", "Index", "Policy Types",
+            "Maintain insurance categories."),
+
+        ("Policies", "Index", "Manage Policies",
+            "Manage policy assignments and coverage."),
+
+        ("Claims", "Index", "Manage Claims",
+            "Assign reviewers and finalize claim decisions."),
+
+        ("Reports", "Index", "Claim Reports",
+            "Filter claims and export report data."),
+
+        ("Reports", "PolicyUtilization", "Policy Utilization",
+            "Monitor used and available coverage."),
+
+        ("Reports", "ReviewerWorkload", "Reviewer Workload",
+            "Monitor current reviewer assignments.")
+    };
+}
+
+<div class="container py-4 cs-dashboard">
+
+    <div class="cs-hero mb-4">
+
+        <h2 class="fw-bold">
+            Insurance Claims Dashboard
+        </h2>
+
+        <p class="mb-1">
+            Welcome, @Model.FullName
+        </p>
+
+        <small>
+            Monitor application activity,
+            insurance claims and policy coverage.
+        </small>
+
+    </div>
+
+
+    <!-- Claim Statistics -->
+
+    <h4 class="fw-bold mb-3">Claim Overview</h4>
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var card in claimCards)
+        {
+            <div class="col-6 col-lg-3">
+
+                <div class="cs-stat h-100">
+
+                    <small class="text-muted">
+                        @card.Item1
+                    </small>
+
+                    <h3 class="cs-stat-value @card.Item3">
+                        @card.Item2
+                    </h3>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- Policy Statistics -->
+
+    <h4 class="fw-bold mb-3">Policy Overview</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="cs-stat h-100">
+                <small>Total Policies</small>
+
+                <h3 class="cs-stat-value text-primary">
+                    @Model.TotalPolicies
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="cs-stat h-100">
+                <small>Total Coverage</small>
+
+                <h3 class="cs-stat-value">
+                    ₹@Model.TotalCoverage.GetValueOrDefault().ToString("N2")
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="cs-stat h-100">
+                <small>Utilized Coverage</small>
+
+                <h3 class="cs-stat-value text-warning">
+                    ₹@Model.UtilizedCoverage.GetValueOrDefault().ToString("N2")
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="cs-stat h-100">
+                <small>Remaining Coverage</small>
+
+                <h3 class="cs-stat-value text-success">
+                    ₹@Model.RemainingCoverage.GetValueOrDefault().ToString("N2")
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- Charts -->
+
+    <partial name="_DashboardCharts" model="Model" />
+
+
+    <!-- User Statistics -->
+
+    <h4 class="fw-bold mb-3">User Overview</h4>
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var card in userCards)
+        {
+            <div class="col-6 col-md-4 col-lg-2">
+
+                <div class="cs-stat h-100">
+
+                    <small class="text-muted">
+                        @card.Item1
+                    </small>
+
+                    <h3 class="cs-stat-value text-primary">
+                        @card.Item2
+                    </h3>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- Management Modules -->
+
+    <h4 class="fw-bold mb-3">Management Modules</h4>
+
+    <div class="row g-3">
+
+        @foreach (var module in modules)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="cs-panel h-100 d-flex flex-column">
+
+                    <h5 class="fw-bold">
+                        @module.Item3
+                    </h5>
+
+                    <p class="text-muted">
+                        @module.Item4
+                    </p>
+
+                    <div class="mt-auto">
+
+                        <a asp-controller="@module.Item1"
+                           asp-action="@module.Item2"
+                           class="btn btn-outline-primary">
+                            Open Module
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>

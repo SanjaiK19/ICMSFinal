@@ -1,0 +1,137 @@
+﻿@model IEnumerable<PolicyDto>
+
+@{
+    ViewData["Title"] = "Insurance Policies";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold text-primary">
+                Insurance Policies
+            </h2>
+
+            <p class="text-muted">
+                Manage policies and coverage assignments.
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Create Policy
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Policy No.</th>
+                            <th>Type</th>
+                            <th>Policyholder</th>
+                            <th>Coverage</th>
+                            <th>Remaining</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var policy in Model)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @policy.PolicyNumber
+                                </td>
+
+                                <td>@policy.PolicyType</td>
+
+                                <td>@policy.PolicyholderName</td>
+
+                                <td>
+                                    ₹@policy.CoverageLimit.ToString("N2")
+                                </td>
+
+                                <td class="text-success fw-semibold">
+                                    ₹@policy.RemainingLimit.ToString("N2")
+                                </td>
+
+                                <td>
+                                    <span class="badge @(policy.Status == "Active" ? "bg-success" : "bg-secondary")">
+                                        @policy.Status
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@policy.PolicyId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@policy.PolicyId"
+                                       class="btn btn-sm btn-outline-secondary">
+                                        Edit
+                                    </a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-id="@policy.PolicyId"
+                                       class="btn btn-sm btn-outline-danger">
+                                        Delete
+                                    </a>
+
+                                </td>
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
+                                    No insurance policies found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+
+</div>

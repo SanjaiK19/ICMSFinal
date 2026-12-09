@@ -1,0 +1,186 @@
+﻿@model IEnumerable<ClaimDto>
+
+@{
+    bool isAdmin = User.IsInRole(RolesNames.Admin);
+
+    ViewData["Title"] = User.IsInRole(RolesNames.Admin)
+    ? "All Claims"
+    : User.IsInRole(RolesNames.Reviewer)
+        ? "Assigned Claims"
+        : "My Claims";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold text-primary">
+                @ViewData["Title"]
+            </h2>
+
+            <p class="text-muted">
+                View and track insurance claims.
+            </p>
+        </div>
+
+        @if (User.IsInRole(RolesNames.Policyholder))
+        {
+            <a asp-action="Create"
+               class="btn btn-primary">
+                + Create Claim
+            </a>
+        }
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Reference</th>
+                            <th>Policy</th>
+                            <th>Incident Date</th>
+                            <th>Claim Amount</th>
+                            <th>Approved Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var claim in Model)
+                        {
+                            var statusClass = claim.Status switch
+                            {
+                                "Draft" => "bg-secondary",
+
+                                "Processing" => "bg-info text-dark",
+
+                                "PendingReview" =>
+                                "bg-warning text-dark",
+
+                                "UnderReview" => "bg-primary",
+
+                                "CorrectionRequired" =>
+                                "bg-warning text-dark",
+
+                                "Reviewed" => "bg-info text-dark",
+
+                                "Approved" => "bg-success",
+
+                                "Rejected" => "bg-danger",
+
+                                "ProcessingFailed" => "bg-danger",
+
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @claim.ClaimReference
+                                </td>
+
+                                <td>@claim.PolicyNumber</td>
+
+                                <td>
+                                    @claim.IncidentDate.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    ₹@claim.ClaimAmount.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @(claim.ApprovedAmount.HasValue
+                                                                    ? "₹" + claim.ApprovedAmount.Value.ToString("N2")
+                                                                    : "—")
+                            </td>
+
+                                <td>
+                                    <span class="badge @statusClass">
+                                        @claim.Status
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@claim.ClaimId"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+
+                                @if (User.IsInRole(RolesNames.Policyholder)
+                                                                && claim.Status == "Draft")
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@claim.ClaimId"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            Edit
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-id="@claim.ClaimId"
+                                           class="btn btn-sm btn-outline-danger">
+                                            Delete
+                                        </a>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="7"
+                                    class="text-center text-muted py-4">
+                                    No claims found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Dashboard"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+
+</div>

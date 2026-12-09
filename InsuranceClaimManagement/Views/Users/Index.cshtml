@@ -1,0 +1,213 @@
+﻿@model IEnumerable<InsuranceClaimManagement.DTOs.UserDto>
+
+@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap mb-4">
+
+        <div>
+            <h2 class="fw-bold text-primary">
+                User Management
+            </h2>
+
+            <p class="text-muted">
+                Manage application users and account status.
+            </p>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary">
+            + Create User
+        </a>
+
+    </div>
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+
+    <form asp-action="Index"
+          method="get"
+          class="mb-4">
+
+        <div class="row g-2">
+
+            <div class="col-md-6">
+
+                <input type="text"
+                       name="search"
+                       value="@(ViewData["Search"] as string)"
+                       class="form-control"
+                       maxlength="256"
+                       placeholder="Search by name or email..." />
+
+            </div>
+
+            <div class="col-auto">
+
+                <button type="submit"
+                        class="btn btn-outline-primary">
+                    Search
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Clear
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+
+                                <td class="fw-semibold">
+                                    @user.FullName
+                                </td>
+
+                                <td>@user.Email</td>
+
+                                <td>
+                                    @foreach (var role in user.Roles)
+                                    {
+                                        <span class="badge bg-primary">
+                                            @role
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+
+                                    <a asp-action="Details"
+                                       asp-route-id="@user.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Details
+                                    </a>
+
+                                    @if (user.CanManage)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-id="@user.Id"
+                                           class="btn btn-sm btn-outline-secondary">
+                                            Edit
+                                        </a>
+
+                                        <form asp-action="SetStatus"
+                                              asp-route-id="@user.Id"
+                                              asp-antiforgery="true"
+                                              method="post"
+                                              class="d-inline">
+
+                                            <input type="hidden"
+                                                   name="isActive"
+                                                   value="@(user.IsActive ? "false" : "true")" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                                    onclick="return confirm('Change this account status?');">
+
+                                                @(user.IsActive
+                                                                                        ? "Deactivate"
+                                                                                        : "Activate")
+
+                                    </button>
+
+                                        </form>
+                                                                }
+                                    else
+                                    {
+                                        <small class="text-muted">
+                                            Protected
+                                        </small>
+                                    }
+
+                                </td>
+
+                            </tr>
+                        }
+
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted py-4">
+                                    No user accounts found.
+                                </td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary mt-3">
+        Back to Dashboard
+    </a>
+
+</div>

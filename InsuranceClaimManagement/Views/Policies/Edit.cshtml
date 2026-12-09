@@ -1,0 +1,87 @@
+﻿@model EditPolicyViewModel
+
+@{
+    ViewData["Title"] = "Edit Policy";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary mb-4">
+                Edit Insurance Policy
+            </h2>
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.PolicyId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input asp-for="RowVersion"
+                       type="hidden" />
+
+                <partial name="_Form" model="Model" />
+
+                <div class="mb-3">
+
+                    <label asp-for="Status"
+                           class="form-label">
+                        Policy Status
+                    </label>
+
+                    <select asp-for="Status"
+                            asp-items="Html.GetEnumSelectList<PolicyStatus>()"
+                            class="form-select">
+
+                        <option value="">-- Select Status --</option>
+
+                    </select>
+
+                    <span asp-validation-for="Status"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="alert alert-info">
+
+                    <strong>Already utilized:</strong>
+                    ₹@Model.UtilizedAmount.ToString("N2")
+
+                    <p class="mb-0 mt-2">
+                        Updating coverage preserves the amount
+                        already utilized. Policies with claim
+                        history cannot be reassigned or have
+                        their number, type or dates changed.
+                    </p>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.PolicyId"
+                   class="btn btn-outline-primary">
+                    Reload
+                </a>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

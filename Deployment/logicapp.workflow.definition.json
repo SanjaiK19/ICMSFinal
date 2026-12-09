@@ -1,0 +1,223 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "functionUrl": {
+      "type": "String"
+    },
+    "functionKey": {
+      "type": "SecureString"
+    },
+    "requestSubjectPrefix": {
+      "type": "String",
+      "defaultValue": "/blobServices/default/containers/claims/blobs/requests/"
+    },
+    "$connections": {
+      "type": "Object",
+      "defaultValue": {}
+    }
+  },
+  "triggers": {
+    "EventGridWebhook": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "eventType": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "actions": {
+    "Validate_or_process": {
+      "type": "If",
+      "expression": {
+        "equals": [
+          "@first(triggerBody())?['eventType']",
+          "Microsoft.EventGrid.SubscriptionValidationEvent"
+        ]
+      },
+      "actions": {
+        "Validate_subscription": {
+          "type": "Response",
+          "kind": "Http",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "validationResponse": "@first(triggerBody())?['data']?['validationCode']"
+            }
+          }
+        }
+      },
+      "else": {
+        "actions": {
+          "Accept_event": {
+            "type": "Response",
+            "kind": "Http",
+            "inputs": {
+              "statusCode": 202
+            }
+          },
+          "For_each_event": {
+            "type": "Foreach",
+            "foreach": "@triggerBody()",
+            "runAfter": {
+              "Accept_event": [
+                "Succeeded"
+              ]
+            },
+            "runtimeConfiguration": {
+              "concurrency": {
+                "repetitions": 1
+              }
+            },
+            "actions": {
+              "Only_request_JSON": {
+                "type": "If",
+                "expression": {
+                  "and": [
+                    {
+                      "equals": [
+                        "@items('For_each_event')?['eventType']",
+                        "Microsoft.Storage.BlobCreated"
+                      ]
+                    },
+                    {
+                      "startsWith": [
+                        "@items('For_each_event')?['subject']",
+                        "@parameters('requestSubjectPrefix')"
+                      ]
+                    },
+                    {
+                      "endsWith": [
+                        "@items('For_each_event')?['subject']",
+                        ".json"
+                      ]
+                    }
+                  ]
+                },
+                "actions": {
+                  "Process_claim": {
+                    "type": "Http",
+                    "inputs": {
+                      "method": "POST",
+                      "uri": "@parameters('functionUrl')",
+                      "headers": {
+                        "Content-Type": "application/json",
+                        "x-functions-key": "@parameters('functionKey')"
+                      },
+                      "body": {
+                        "submissionId": "@replace(last(split(items('For_each_event')?['subject'], '/')), '.json', '')"
+                      },
+                      "retryPolicy": {
+                        "type": "exponential",
+                        "count": 6,
+                        "interval": "PT10S",
+                        "minimumInterval": "PT5S",
+                        "maximumInterval": "PT1M"
+                      }
+                    },
+                    "runtimeConfiguration": {
+                      "secureData": {
+                        "properties": [
+                          "inputs",
+                          "outputs"
+                        ]
+                      }
+                    }
+                  },
+                  "Notify_if_valid_outcome": {
+                    "type": "If",
+                    "runAfter": {
+                      "Process_claim": [
+                        "Succeeded"
+                      ]
+                    },
+                    "expression": {
+                      "and": [
+                        {
+                          "not": {
+                            "equals": [
+                              "@coalesce(body('Process_claim')?['recipientEmail'], '')",
+                              ""
+                            ]
+                          }
+                        },
+                        {
+                          "or": [
+                            {
+                              "equals": [
+                                "@body('Process_claim')?['status']",
+                                "ValidationPassed"
+                              ]
+                            },
+                            {
+                              "equals": [
+                                "@body('Process_claim')?['status']",
+                                "ValidationRejected"
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "actions": {
+                      "Send_email": {
+                        "type": "ApiConnection",
+                        "inputs": {
+                          "host": {
+                            "connection": {
+                              "name": "@parameters('$connections')['office365']['connectionId']"
+                            }
+                          },
+                          "method": "post",
+                          "path": "/v2/Mail",
+                          "body": {
+                            "To": "@body('Process_claim')?['recipientEmail']",
+                            "Subject": "ClaimSphere: claim validation update",
+                            "Body": "<p>Your claim validation result has been recorded. Sign in to ClaimSphere to see the status and reason.</p>",
+                            "Importance": "Normal"
+                          }
+                        },
+                        "runtimeConfiguration": {
+                          "secureData": {
+                            "properties": [
+                              "inputs",
+                              "outputs"
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "else": {
+                      "actions": {}
+                    }
+                  }
+                },
+                "else": {
+                  "actions": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "runAfter": {}
+    }
+  },
+  "outputs": {}
+}

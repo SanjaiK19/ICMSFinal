@@ -1,0 +1,52 @@
+﻿@model PolicyTypeDto
+
+@{
+    ViewData["Title"] = "Delete Policy Type";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-danger mx-auto"
+         style="max-width: 650px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="text-danger fw-bold">
+                Delete Policy Type
+            </h2>
+
+            <div class="alert alert-warning mt-3">
+                Are you sure you want to delete this policy type?
+                Policy types already assigned to policies
+                cannot be deleted.
+            </div>
+
+            <dl class="row">
+                <dt class="col-sm-4">Name</dt>
+                <dd class="col-sm-8">@Model.Name</dd>
+
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8">@Model.Description</dd>
+            </dl>
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.PolicyTypeId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Confirm Delete
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

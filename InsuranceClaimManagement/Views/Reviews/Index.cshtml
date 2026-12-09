@@ -1,0 +1,187 @@
+﻿@model ReviewerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Reviewer Dashboard";
+
+    var summary = Model.Summary;
+
+    var cards = new[]
+    {
+        ("Total Assigned",
+            summary.TotalClaims, "text-primary"),
+
+        ("Awaiting Review",
+            summary.UnderReviewClaims, "text-warning"),
+
+        ("Correction Required",
+            summary.CorrectionClaims, "text-warning"),
+
+        ("Awaiting Admin Decision",
+            summary.ReviewedClaims, "text-primary"),
+
+        ("Approved",
+            summary.ApprovedClaims, "text-success"),
+
+        ("Rejected",
+            summary.RejectedClaims, "text-danger")
+    };
+
+    var claims = Model.Claims
+        .OrderBy(c =>
+            c.Status == nameof(ClaimStatus.UnderReview)
+                ? 0 : 1)
+        .ThenByDescending(c => c.CreatedAt)
+        .ToList();
+}
+
+<div class="container py-4 cs-dashboard">
+
+    <div class="cs-hero mb-4">
+
+        <h2 class="fw-bold">
+            Reviewer Dashboard
+        </h2>
+
+        <p class="mb-0">
+            Welcome, @summary.FullName.
+            Review your assigned insurance claims.
+        </p>
+
+    </div>
+
+
+    <!-- Reviewer Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var card in cards)
+        {
+            <div class="col-6 col-md-4 col-xl-2">
+
+                <div class="cs-stat h-100">
+
+                    <small class="text-muted">
+                        @card.Item1
+                    </small>
+
+                    <h3 class="cs-stat-value @card.Item3">
+                        @card.Item2
+                    </h3>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- Assigned Claims -->
+
+    <div class="cs-panel mb-4">
+
+        <div class="cs-page-header mb-3">
+
+            <div>
+
+                <h4 class="fw-bold mb-1">
+                    My Assigned Claims
+                </h4>
+
+                <p class="text-muted small mb-0">
+                    Claims requiring review appear first.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle cs-table">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Reference</th>
+                        <th>Policy</th>
+                        <th>Claim Amount</th>
+                        <th>Approved Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var claim in claims)
+                    {
+                        <tr>
+
+                            <td class="fw-semibold">
+                                @claim.ClaimReference
+                            </td>
+
+                            <td>@claim.PolicyNumber</td>
+
+                            <td>
+                                ₹@claim.ClaimAmount.ToString("N2")
+                            </td>
+
+                            <td>
+                                @(claim.ApprovedAmount.HasValue
+                                                            ? $"₹{claim.ApprovedAmount.Value:N2}"
+                                                            : "—")
+                        </td>
+
+                            <td>@claim.Status</td>
+
+                            <td>
+
+                                <a asp-controller="Claims"
+                                   asp-action="Details"
+                                   asp-route-id="@claim.ClaimId"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Details
+                                </a>
+
+                            @if (claim.Status ==
+                                                        nameof(ClaimStatus.UnderReview))
+                                {
+                                    <a asp-action="Review"
+                                       asp-route-id="@claim.ClaimId"
+                                       class="btn btn-sm btn-primary">
+                                        Review Claim
+                                    </a>
+                                }
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!claims.Any())
+                    {
+                        <tr>
+                            <td colspan="6"
+                                class="text-center text-muted py-4">
+                                No claims are currently assigned to you.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- Reviewer Charts -->
+
+    <partial name="_DashboardCharts" model="summary" />
+
+</div>

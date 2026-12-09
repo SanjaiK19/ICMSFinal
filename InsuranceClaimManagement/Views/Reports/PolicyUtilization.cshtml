@@ -1,0 +1,211 @@
+﻿@model IEnumerable<PolicyUtilizationDto>
+
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Policy Utilization";
+
+    var policies = Model.ToList();
+
+    var totalCoverage =
+        policies.Sum(p => p.CoverageLimit);
+
+    var totalRemaining =
+        policies.Sum(p => p.RemainingLimit);
+
+    var totalUtilized =
+        totalCoverage - totalRemaining;
+
+    var utilization = totalCoverage > 0
+        ? totalUtilized / totalCoverage * 100
+        : 0m;
+}
+
+<div class="container py-4">
+
+    <div class="cs-page-header mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-primary">
+                Policy Utilization Report
+            </h2>
+
+            <p class="text-muted mb-0">
+                Monitor coverage across all policy records,
+                including inactive policies.
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-primary">
+            Claim Reports
+        </a>
+
+    </div>
+
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Total Coverage</small>
+
+                <h3 class="cs-stat-value">
+                    ₹@totalCoverage.ToString("N2")
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Utilized Coverage</small>
+
+                <h3 class="cs-stat-value text-warning">
+                    ₹@totalUtilized.ToString("N2")
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Remaining Coverage</small>
+
+                <h3 class="cs-stat-value text-success">
+                    ₹@totalRemaining.ToString("N2")
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Overall Utilization</small>
+
+                <h3 class="cs-stat-value text-primary">
+                    @utilization.ToString("N2")%
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="cs-panel">
+
+        <h5 class="fw-bold mb-4">
+            Coverage by Policy
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle cs-table">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Policy No.</th>
+                        <th>Policy Type</th>
+                        <th>Policyholder</th>
+                        <th>Status</th>
+                        <th>Coverage</th>
+                        <th>Utilized</th>
+                        <th>Remaining</th>
+                        <th>Utilization</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var policy in policies)
+                    {
+                        <tr>
+
+                            <td>
+
+                                <a asp-controller="Policies"
+                                   asp-action="Details"
+                                   asp-route-id="@policy.PolicyId"
+                                   class="fw-semibold">
+                                    @policy.PolicyNumber
+                                </a>
+
+                            </td>
+
+                            <td>@policy.PolicyType</td>
+
+                            <td>@policy.PolicyholderName</td>
+
+                            <td>@policy.Status</td>
+
+                            <td>
+                                ₹@policy.CoverageLimit.ToString("N2")
+                            </td>
+
+                            <td class="text-warning">
+                                ₹@policy.UtilizedAmount.ToString("N2")
+                            </td>
+
+                            <td class="text-success">
+                                ₹@policy.RemainingLimit.ToString("N2")
+                            </td>
+
+                            <td style="min-width: 130px;">
+
+                                <progress class="cs-progress cs-progress-warning"
+                                          max="100"
+                                          value="@policy.UtilizationPercentage.ToString(CultureInfo.InvariantCulture)"
+                                          aria-label="@policy.PolicyNumber">
+                                </progress>
+
+                                <small>
+                                    @policy.UtilizationPercentage.ToString("N2")%
+                                </small>
+
+                            </td>
+
+                        </tr>
+                    }
+
+                    @if (!policies.Any())
+                    {
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                No policy records available.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary mt-4">
+        Back to Dashboard
+    </a>
+
+</div>

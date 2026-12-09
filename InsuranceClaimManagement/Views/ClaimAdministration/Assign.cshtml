@@ -1,0 +1,102 @@
+﻿@model InsuranceClaimManagement.ViewModels.AssignReviewerViewModel
+
+@{
+    ViewData["Title"] = "Assign Reviewer";
+}
+
+<div class="container py-4">
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="text-primary fw-bold">
+                Assign Reviewer
+            </h2>
+
+            <p class="text-muted">
+                Assign this insurance claim to an eligible reviewer.
+            </p>
+
+            <dl class="row mt-4">
+
+                <dt class="col-sm-4">Claim Reference</dt>
+                <dd class="col-sm-8">
+                    @Model.Claim.ClaimReference
+                </dd>
+
+                <dt class="col-sm-4">Policy Number</dt>
+                <dd class="col-sm-8">
+                    @Model.Claim.PolicyNumber
+                </dd>
+
+                <dt class="col-sm-4">Claim Amount</dt>
+                <dd class="col-sm-8">
+                    ₹@Model.Claim.ClaimAmount.ToString("N2")
+                </dd>
+
+                <dt class="col-sm-4">Status</dt>
+                <dd class="col-sm-8">
+                    @Model.Claim.Status
+                </dd>
+
+            </dl>
+
+            @if (!Model.Reviewers.Any())
+            {
+                <div class="alert alert-warning">
+                    No active reviewers are available.
+                    Create or activate a reviewer first.
+                </div>
+            }
+            else
+            {
+                <form asp-action="Assign"
+                      asp-route-id="@Model.Claim.ClaimId"
+                      asp-antiforgery="true"
+                      method="post">
+
+                    <input type="hidden"
+                           name="RowVersion"
+                           value="@Model.Claim.RowVersion" />
+
+                    <div class="mb-4">
+
+                        <label for="ReviewerId"
+                               class="form-label">
+                            Select Reviewer
+                        </label>
+
+                        <select id="ReviewerId"
+                                name="ReviewerId"
+                                asp-items="Model.Reviewers"
+                                class="form-select"
+                                required>
+
+                            <option value="">
+                                -- Select Reviewer --
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Assign Reviewer
+                    </button>
+
+                    <a asp-controller="Claims"
+                       asp-action="Details"
+                       asp-route-id="@Model.Claim.ClaimId"
+                       class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                </form>
+            }
+
+        </div>
+    </div>
+</div>

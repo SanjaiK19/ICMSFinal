@@ -1,0 +1,182 @@
+﻿@model DashboardSummaryDto
+
+@{
+    ViewData["Title"] = "Policyholder Dashboard";
+
+    var cards = new[]
+    {
+        ("Active Policies",
+            Model.TotalPolicies.GetValueOrDefault().ToString(),
+            "text-primary"),
+
+        ("Available Coverage",
+            $"₹{Model.RemainingCoverage.GetValueOrDefault():N2}",
+            "text-success"),
+
+        ("My Claims",
+            Model.TotalClaims.ToString(),
+            "text-primary"),
+
+        ("Draft Claims",
+            Model.DraftClaims.ToString(),
+            "text-secondary"),
+
+        ("Pending Review",
+            Model.PendingClaims.ToString(),
+            "text-warning"),
+
+        ("Correction Required",
+            Model.CorrectionClaims.ToString(),
+            "text-warning"),
+
+        ("Approved Claims",
+            Model.ApprovedClaims.ToString(),
+            "text-success"),
+
+        ("Total Approved Amount",
+            $"₹{Model.TotalApprovedAmount:N2}",
+            "text-success")
+    };
+}
+
+<div class="container py-4 cs-dashboard">
+
+    <div class="cs-hero mb-4">
+
+        <h2 class="fw-bold">
+            Welcome, @Model.FullName
+        </h2>
+
+        <p class="mb-0">
+            Manage your insurance policies,
+            submit claims and track reimbursements.
+        </p>
+
+    </div>
+
+
+    @if (Model.CorrectionClaims > 0)
+    {
+        <div class="alert alert-warning">
+
+            <strong>Action Required:</strong>
+
+            @Model.CorrectionClaims claim(s) require
+            corrected supporting documents.
+
+            <a asp-controller="Claims"
+               asp-action="Index"
+               class="alert-link ms-2">
+                View My Claims
+            </a>
+
+        </div>
+    }
+
+
+    <!-- Policyholder Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        @foreach (var card in cards)
+        {
+            <div class="col-6 col-lg-3">
+
+                <div class="cs-stat h-100">
+
+                    <small class="text-muted">
+                        @card.Item1
+                    </small>
+
+                    <h3 class="cs-stat-value @card.Item3">
+                        @card.Item2
+                    </h3>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+
+    <!-- Quick Actions -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="cs-panel h-100">
+
+                <h5 class="fw-bold">My Policies</h5>
+
+                <p class="text-muted">
+                    View your active insurance policies
+                    and available coverage.
+                </p>
+
+                <a asp-controller="Policies"
+                   asp-action="MyPolicies"
+                   class="btn btn-outline-primary">
+                    View My Policies
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="cs-panel h-100">
+
+                <h5 class="fw-bold">Submit Claim</h5>
+
+                <p class="text-muted">
+                    Create a claim and upload your
+                    supporting documents.
+                </p>
+
+                <a asp-controller="Claims"
+                   asp-action="Create"
+                   class="btn btn-primary">
+                    Create Claim
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="cs-panel h-100">
+
+                <h5 class="fw-bold">Claim History</h5>
+
+                <p class="text-muted">
+                    Track your claim status,
+                    approved amounts and corrections.
+                </p>
+
+                <a asp-controller="Claims"
+                   asp-action="Index"
+                   class="btn btn-outline-primary">
+                    View My Claims
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Charts -->
+
+    <partial name="_DashboardCharts" model="Model" />
+
+    <p class="text-muted small">
+        Coverage totals reflect currently valid active policies.
+        Claim statistics include your historical claims.
+    </p>
+
+</div>

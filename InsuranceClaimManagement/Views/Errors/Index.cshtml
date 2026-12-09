@@ -1,0 +1,86 @@
+﻿@model ErrorPageViewModel
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@Model.Title - ClaimSphere</title>
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+
+    <link rel="stylesheet"
+          href="@Url.Content("~/css/site.css")" />
+
+</head>
+
+<body class="cs-error-body">
+
+    <main class="cs-error-card">
+
+        <div class="text-primary fw-bold mb-3">
+            ClaimSphere
+        </div>
+
+        <div class="cs-error-code">
+            @Model.StatusCode
+        </div>
+
+        <h2 class="fw-bold">
+            @Model.Title
+        </h2>
+
+        <p class="text-muted">
+            @Model.Message
+        </p>
+
+        <div class="d-flex
+                    justify-content-center
+                    flex-wrap gap-2 mt-4">
+
+            <a href="@Url.Content("~/")"
+               class="btn btn-primary">
+                Return to Home
+            </a>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a href="@Url.Action("Index", "Dashboard")"
+                   class="btn btn-outline-primary">
+                    Go to Dashboard
+                </a>
+            }
+            else
+            {
+                <a href="@Url.Action("Login", "Account")"
+                   class="btn btn-outline-primary">
+                    Login
+                </a>
+            }
+
+        </div>
+
+        <hr />
+
+        <small class="text-muted text-break">
+
+            Reference ID: @Model.TraceId
+
+        </small>
+
+    </main>
+
+</body>
+
+</html>

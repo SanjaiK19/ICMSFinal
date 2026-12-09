@@ -1,0 +1,140 @@
+﻿@model DashboardSummaryDto
+
+@using System.Globalization
+
+@{
+    var maxCount = Math.Max(1, Model.TotalClaims);
+
+    var maxAmount = Math.Max(
+        1m,
+        Model.ApprovedByPolicyType
+            .Select(x => x.ApprovedAmount)
+            .DefaultIfEmpty(0m)
+            .Max());
+}
+
+<div class="row g-3 mb-4">
+
+    <!-- Claim Status Chart -->
+
+    <div class="col-lg-6">
+
+        <div class="cs-panel h-100">
+
+            <h5 class="fw-bold mb-1">
+                Claims by Status
+            </h5>
+
+            <p class="text-muted small mb-4">
+                Distribution of permitted claim records.
+            </p>
+
+            @if (Model.TotalClaims == 0)
+            {
+                <p class="text-muted">
+                    No claim records available.
+                </p>
+            }
+            else
+            {
+                @foreach (var metric in Model.StatusCounts)
+                {
+                    var chartClass = metric.Status switch
+                    {
+                        "Approved" => "cs-progress-success",
+
+                        "Rejected" => "cs-progress-danger",
+
+                        "PendingReview" => "cs-progress-warning",
+
+                        "CorrectionRequired" =>
+                        "cs-progress-warning",
+
+                        _ => "cs-progress-primary"
+                    };
+
+                    <div class="mb-3">
+
+                        <div class="d-flex
+                                            justify-content-between
+                                            mb-1">
+
+                            <span class="small">
+                                @metric.Status
+                            </span>
+
+                            <strong>@metric.Count</strong>
+
+                        </div>
+
+                        <progress class="cs-progress @chartClass"
+                                  max="@maxCount"
+                                  value="@metric.Count"
+                                  aria-label="@metric.Status">
+                        </progress>
+
+                    </div>
+                }
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- Approved Amount by Policy Type -->
+
+    <div class="col-lg-6">
+
+        <div class="cs-panel h-100">
+
+            <h5 class="fw-bold mb-1">
+                Approved Amount by Policy Type
+            </h5>
+
+            <p class="text-muted small mb-4">
+                Approved reimbursement amounts only.
+            </p>
+
+            @if (!Model.ApprovedByPolicyType.Any())
+            {
+                <p class="text-muted">
+                    No approved claims available.
+                </p>
+            }
+            else
+            {
+                @foreach (var item in
+                            Model.ApprovedByPolicyType)
+                {
+                    <div class="mb-4">
+
+                        <div class="d-flex
+                                            justify-content-between
+                                            gap-2 mb-2">
+
+                            <span class="fw-semibold">
+                                @item.PolicyType
+                            </span>
+
+                            <strong class="text-success">
+                                ₹@item.ApprovedAmount.ToString("N2")
+                            </strong>
+
+                        </div>
+
+                        <progress class="cs-progress cs-progress-success"
+                                  max="@maxAmount.ToString(CultureInfo.InvariantCulture)"
+                                  value="@item.ApprovedAmount.ToString(CultureInfo.InvariantCulture)"
+                                  aria-label="@item.PolicyType">
+                        </progress>
+
+                    </div>
+                }
+            }
+
+        </div>
+
+    </div>
+
+</div>

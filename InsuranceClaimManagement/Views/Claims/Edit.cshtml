@@ -1,0 +1,67 @@
+﻿@model EditClaimViewModel
+
+@{
+    ViewData["Title"] = "Edit Draft Claim";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-primary mb-4">
+                Edit Draft Claim
+            </h2>
+
+            <div class="alert alert-info">
+
+                <strong>Policy:</strong>
+                @Model.PolicyNumber
+
+                <br />
+
+                <strong>Available Coverage:</strong>
+                ₹@Model.RemainingPolicyLimit.ToString("N2")
+
+            </div>
+
+            <form asp-action="Edit"
+                  asp-route-id="@Model.ClaimId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input asp-for="RowVersion"
+                       type="hidden" />
+
+                <partial name="_Fields" model="Model" />
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.ClaimId"
+                   class="btn btn-outline-primary">
+                    Reload
+                </a>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.ClaimId"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

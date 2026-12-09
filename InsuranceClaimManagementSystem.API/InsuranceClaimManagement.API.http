@@ -1,0 +1,8 @@
+@host = https://localhost:7115
+# Use Swagger or the smoke test to obtain a bearer token. Never commit credentials or tokens.
+GET {{host}}/api/claims
+Accept: application/json
+
+### Expected 401 without a token
+GET {{host}}/api/auth/me
+Accept: application/json

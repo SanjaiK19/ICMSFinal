@@ -1,0 +1,248 @@
+﻿@model IEnumerable<ReviewerWorkloadDto>
+
+@{
+    ViewData["Title"] = "Reviewer Workload";
+
+    var reviewers = Model.ToList();
+
+    int maxWorkload = Math.Max(
+        1,
+        reviewers.Select(r => r.UnderReview)
+            .DefaultIfEmpty(0)
+            .Max());
+}
+
+<div class="container py-4">
+
+    <div class="cs-page-header mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-primary">
+                Reviewer Workload Report
+            </h2>
+
+            <p class="text-muted mb-0">
+                Current claim assignments and reviewer availability.
+            </p>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-primary">
+            Claim Reports
+        </a>
+
+    </div>
+
+
+    <!-- Workload Summary -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Total Reviewers</small>
+
+                <h3 class="cs-stat-value text-primary">
+                    @reviewers.Count
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Active Reviewer Accounts</small>
+
+                <h3 class="cs-stat-value text-success">
+                    @reviewers.Count(r => r.IsActive)
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Awaiting Review</small>
+
+                <h3 class="cs-stat-value text-warning">
+                    @reviewers.Sum(r => r.UnderReview)
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="cs-stat">
+
+                <small>Awaiting Admin Decision</small>
+
+                <h3 class="cs-stat-value text-primary">
+                    @reviewers.Sum(r => r.Reviewed)
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Workload Chart -->
+
+    <div class="cs-panel mb-4">
+
+        <h5 class="fw-bold mb-3">
+            Claims Awaiting Review by Reviewer
+        </h5>
+
+        @foreach (var reviewer in reviewers)
+        {
+            <div class="mb-3">
+
+                <div class="d-flex
+                                justify-content-between mb-1">
+
+                    <span>@reviewer.ReviewerName</span>
+
+                    <strong>@reviewer.UnderReview</strong>
+
+                </div>
+
+                <progress class="cs-progress cs-progress-primary"
+                          max="@maxWorkload"
+                          value="@reviewer.UnderReview"
+                          aria-label="@reviewer.ReviewerName">
+                </progress>
+
+            </div>
+        }
+
+        @if (!reviewers.Any())
+        {
+            <p class="text-muted">
+                No reviewer accounts available.
+            </p>
+        }
+
+    </div>
+
+
+    <!-- Reviewer Workload Details -->
+
+    <div class="cs-panel">
+
+        <h5 class="fw-bold mb-3">
+            Reviewer Statistics
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle cs-table">
+
+                <thead class="table-light">
+
+                    <tr>
+                        <th>Reviewer</th>
+                        <th>Account Status</th>
+                        <th>Assigned</th>
+                        <th>Under Review</th>
+                        <th>Correction</th>
+                        <th>Reviewed</th>
+                        <th>Approved</th>
+                        <th>Rejected</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @foreach (var reviewer in reviewers)
+                    {
+                        <tr>
+
+                            <td>
+
+                                <a asp-controller="Users"
+                                   asp-action="Details"
+                                   asp-route-id="@reviewer.ReviewerId"
+                                   class="fw-semibold">
+                                    @reviewer.ReviewerName
+                                </a>
+
+                                <div class="text-muted small">
+                                    @reviewer.Email
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="badge @(reviewer.IsActive ? "bg-success" : "bg-danger")">
+
+                                    @(reviewer.IsActive
+                                                                    ? "Active"
+                                                                    : "Inactive")
+
+                            </span>
+
+                            </td>
+
+                            <td>@reviewer.TotalAssigned</td>
+
+                            <td>@reviewer.UnderReview</td>
+
+                            <td>@reviewer.CorrectionRequired</td>
+
+                            <td>@reviewer.Reviewed</td>
+
+                            <td>@reviewer.Approved</td>
+
+                            <td>@reviewer.Rejected</td>
+
+                        </tr>
+                                        }
+
+                    @if (!reviewers.Any())
+                    {
+                        <tr>
+                            <td colspan="8"
+                                class="text-center text-muted py-4">
+                                No reviewers found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="text-muted small mb-0">
+            Counts reflect current AssignedReviewerId values.
+            They are not historical reviewer performance metrics.
+            Active account status does not guarantee
+            that an account is not temporarily locked out.
+        </p>
+
+    </div>
+
+    <a asp-controller="Admin"
+       asp-action="Index"
+       class="btn btn-secondary mt-4">
+        Back to Dashboard
+    </a>
+
+</div>

@@ -1,0 +1,65 @@
+﻿@model ClaimDto
+
+@{
+    ViewData["Title"] = "Delete Draft Claim";
+}
+
+<div class="container py-4">
+
+    <div class="card border-danger shadow-sm mx-auto"
+         style="max-width: 650px;">
+
+        <div class="card-body p-4">
+
+            <h2 class="fw-bold text-danger">
+                Delete Draft Claim
+            </h2>
+
+            <div class="alert alert-warning mt-3">
+                This will permanently remove the draft claim,
+                its unsubmitted documents and draft history.
+                Submitted claims cannot be deleted.
+            </div>
+
+            <dl class="row">
+
+                <dt class="col-sm-4">Claim Reference</dt>
+                <dd class="col-sm-8">@Model.ClaimReference</dd>
+
+                <dt class="col-sm-4">Policy</dt>
+                <dd class="col-sm-8">@Model.PolicyNumber</dd>
+
+                <dt class="col-sm-4">Claim Amount</dt>
+                <dd class="col-sm-8">
+                    ₹@Model.ClaimAmount.ToString("N2")
+                </dd>
+
+            </dl>
+
+            <form asp-action="Delete"
+                  asp-route-id="@Model.ClaimId"
+                  asp-antiforgery="true"
+                  method="post">
+
+                <input type="hidden"
+                       name="rowVersion"
+                       value="@Model.RowVersion" />
+
+                <button type="submit"
+                        class="btn btn-danger">
+                    Confirm Delete
+                </button>
+
+                <a asp-action="Details"
+                   asp-route-id="@Model.ClaimId"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

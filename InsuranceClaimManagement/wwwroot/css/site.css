@@ -1,0 +1,328 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+/* =========================================
+   ClaimSphere Application Theme
+   Step 11
+   ========================================= */
+
+:root {
+    --cs-primary: #164e83;
+    --cs-primary-light: #3478c5;
+    --cs-success: #198754;
+    --cs-warning: #d49a20;
+    --cs-danger: #dc3545;
+    --cs-surface: #ffffff;
+    --cs-background: #f5f7fb;
+    --cs-border: #e3e8ef;
+    --cs-text: #233247;
+}
+
+/* General Application */
+
+body {
+    background-color: var(--cs-background);
+    color: var(--cs-text);
+}
+
+.navbar {
+    box-shadow: 0 2px 8px rgba(20, 45, 75, 0.06);
+}
+
+.navbar-brand {
+    color: var(--cs-primary) !important;
+    font-weight: 700;
+}
+
+.navbar .nav-link {
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+    .navbar .nav-link:hover {
+        color: var(--cs-primary-light) !important;
+    }
+
+.navbar-nav {
+    flex-wrap: wrap;
+}
+
+/* Buttons */
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.btn-primary {
+    background-color: var(--cs-primary);
+    border-color: var(--cs-primary);
+}
+
+    .btn-primary:hover {
+        background-color: #103b65;
+        border-color: #103b65;
+    }
+
+.btn-outline-primary {
+    color: var(--cs-primary);
+    border-color: var(--cs-primary);
+}
+
+    .btn-outline-primary:hover {
+        background-color: var(--cs-primary);
+        border-color: var(--cs-primary);
+    }
+
+/* Dashboard Hero */
+
+.cs-hero {
+    background: linear-gradient( 120deg, #123d69, #2366a5 );
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(22, 78, 131, 0.15);
+}
+
+    .cs-hero h2 {
+        margin-bottom: 0.75rem;
+    }
+
+    .cs-hero p,
+    .cs-hero small {
+        color: #e5eef8;
+    }
+
+/* Dashboard Statistic Cards */
+
+.cs-stat {
+    padding: 1.15rem;
+    border: 1px solid var(--cs-border);
+    background-color: var(--cs-surface);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20, 45, 75, 0.045);
+}
+
+    .cs-stat small {
+        color: #687587;
+        font-size: 0.86rem;
+        font-weight: 500;
+    }
+
+.cs-stat-value {
+    font-weight: 700;
+    margin-top: 0.65rem;
+    margin-bottom: 0;
+    font-size: clamp(1.05rem, 2vw, 1.65rem);
+    overflow-wrap: anywhere;
+}
+
+/* Shared Panels */
+
+.cs-panel {
+    background-color: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 3px 12px rgba(20, 45, 75, 0.045);
+}
+
+.cs-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+/* Progress Charts */
+
+.cs-progress {
+    width: 100%;
+    height: 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #e9eef5;
+    --cs-bar-color: var(--cs-primary-light);
+}
+
+.cs-progress-primary {
+    --cs-bar-color: var(--cs-primary-light);
+}
+
+.cs-progress-success {
+    --cs-bar-color: var(--cs-success);
+}
+
+.cs-progress-warning {
+    --cs-bar-color: var(--cs-warning);
+}
+
+.cs-progress-danger {
+    --cs-bar-color: var(--cs-danger);
+}
+
+.cs-progress::-webkit-progress-bar {
+    background-color: #e9eef5;
+    border-radius: 20px;
+}
+
+.cs-progress::-webkit-progress-value {
+    background-color: var(--cs-bar-color);
+    border-radius: 20px;
+}
+
+.cs-progress::-moz-progress-bar {
+    background-color: var(--cs-bar-color);
+    border-radius: 20px;
+}
+
+/* Reporting Tables */
+
+.cs-table {
+    margin-bottom: 0;
+    font-size: 0.9rem;
+}
+
+    .cs-table th {
+        color: #516176;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .cs-table td {
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+    }
+
+    .cs-table td,
+    .cs-table th {
+        vertical-align: middle;
+    }
+
+        .cs-table td:last-child {
+            white-space: nowrap;
+        }
+
+/* Forms */
+
+.form-control,
+.form-select {
+    min-height: 42px;
+    border-radius: 8px;
+    border-color: #dce3eb;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--cs-primary-light);
+        box-shadow: 0 0 0 0.2rem rgba(52, 120, 197, 0.12);
+    }
+
+.form-label {
+    font-weight: 500;
+}
+
+:focus-visible {
+    outline: 2px solid var(--cs-primary-light);
+    outline-offset: 2px;
+}
+
+/* Common Error Page */
+
+body.cs-error-body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 1.25rem;
+    background-color: var(--cs-background);
+}
+
+.cs-error-card {
+    width: 100%;
+    max-width: 600px;
+    padding: 3rem;
+    text-align: center;
+    background-color: var(--cs-surface);
+    border: 1px solid var(--cs-border);
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(20, 45, 75, 0.10);
+}
+
+.cs-error-code {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    color: var(--cs-primary);
+}
+
+/* Responsive Layout */
+
+@media (max-width: 767.98px) {
+
+    .cs-hero {
+        padding: 1.25rem;
+        border-radius: 12px;
+    }
+
+        .cs-hero h2 {
+            font-size: 1.4rem;
+        }
+
+    .cs-panel {
+        padding: 1rem;
+    }
+
+    .cs-stat {
+        padding: 0.85rem;
+    }
+
+        .cs-stat small {
+            font-size: 0.8rem;
+        }
+
+    .cs-page-header {
+        align-items: flex-start;
+    }
+
+    .cs-error-card {
+        padding: 1.5rem;
+    }
+
+    .cs-table {
+        font-size: 0.85rem;
+    }
+}
