@@ -1,140 +1,64 @@
-@using Microsoft.AspNetCore.Identity
-@using InsuranceClaimManagement.Models
 @using InsuranceClaimManagement.Constants
 
-
-<ul class="navbar-nav">
-
+<ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
     @if (User.Identity?.IsAuthenticated == true)
     {
         <li class="nav-item">
-            <span class="nav-link text-dark">
-                Hello, @User.Identity?.Name
-            </span>
-        </li>
-
-        <li class="nav-item">
-            <a asp-controller="Dashboard"
-               asp-action="Index"
-               class="nav-link text-dark">
-                Dashboard
-            </a>
+            <a asp-controller="Dashboard" asp-action="Index" class="nav-link">Dashboard</a>
         </li>
 
         @if (User.IsInRole(RolesNames.Admin))
         {
             <li class="nav-item">
-                <a asp-controller="Users"
-                   asp-action="Index"
-                   class="nav-link text-dark">
-                    Users
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a asp-controller="PolicyTypes"
-                   asp-action="Index"
-                   class="nav-link text-dark">
-                    Policy Types
-                </a>
-            </li>
-
-            <li class="nav-item">
-                <a asp-controller="Policies"
-                   asp-action="Index"
-                   class="nav-link text-dark">
-                    Policies
-                </a>
-            </li>
-
-            <li class="nav-item">
-
-                <a asp-controller="Claims"
-                   asp-action="Index"
-                   class="nav-link text-dark">
-
-                    Claims
-
-                </a>
-
+                <a asp-controller="Users" asp-action="Index" class="nav-link">Users</a>
             </li>
             <li class="nav-item">
-
-                <a class="nav-link text-dark"
-                   asp-controller="Reports"
-                   asp-action="Index">
-
-                    Reports
-
-                </a>
-
+                <a asp-controller="PolicyTypes" asp-action="Index" class="nav-link">Policy types</a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Policies" asp-action="Index" class="nav-link">Policies</a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Claims" asp-action="Index" class="nav-link">Claims</a>
+            </li>
+            <li class="nav-item">
+                <a asp-controller="Reports" asp-action="Index" class="nav-link">Reports</a>
             </li>
         }
 
         @if (User.IsInRole(RolesNames.Policyholder))
         {
             <li class="nav-item">
-                <a asp-controller="Policies"
-                   asp-action="MyPolicies"
-                   class="nav-link text-dark">
-                    My Policies
-                </a>
+                <a asp-controller="Policies" asp-action="MyPolicies" class="nav-link">My policies</a>
             </li>
-
             <li class="nav-item">
-
-                <a asp-controller="Claims"
-                   asp-action="Index"
-                   class="nav-link text-dark">
-
-                    My Claims
-
-                </a>
-
+                <a asp-controller="Claims" asp-action="Index" class="nav-link">My claims</a>
             </li>
-
         }
 
         @if (User.IsInRole(RolesNames.Reviewer))
-            {
-                <li class="nav-item">
-
-                    <a asp-controller="Reviews"
-                       asp-action="Index"
-                       class="nav-link text-dark">
-
-                        Assigned Claims
-
-                    </a>
-
-                </li>
+        {
+            <li class="nav-item">
+                <a asp-controller="Reviews" asp-action="Index" class="nav-link">Assigned claims</a>
+            </li>
         }
 
         <li class="nav-item">
-
-            <form asp-controller="Account"
-                  asp-action="Logout"
-                  asp-antiforgery="true"
-                  method="post">
-
-                <button type="submit"
-                        class="nav-link btn btn-link text-danger">
-                    Logout
-                </button>
-
+            <span class="nav-link nav-user">Signed in as @User.Identity?.Name</span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="Logout" asp-antiforgery="true" method="post" class="nav-logout-form">
+                <button type="submit" class="nav-link btn btn-link nav-logout">Sign out</button>
             </form>
-
         </li>
     }
     else
     {
         <li class="nav-item">
-            <a asp-controller="Account"
-               asp-action="Login"
-               class="nav-link text-dark">
-                Login
-            </a>
+            <a asp-controller="Home" asp-action="Privacy" class="nav-link">Privacy</a>
+        </li>
+        <li class="nav-item">
+            <a asp-controller="Account" asp-action="Login" class="nav-link">Sign in</a>
         </li>
     }
-
 </ul>

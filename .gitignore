@@ -365,3 +365,30 @@ FodyWeavers.xsd
 local.settings.json
 **/appsettings.Local.json
 **/*.pubxml.user
+
+# Local ASP.NET Core settings may contain connection strings or credentials.
+**/appsettings*.json
+!**/appsettings.example.json
+!**/appsettings.*.example.json
+
+# Azure Functions local secrets and environment-specific settings.
+**/local.settings*.json
+!**/local.settings.example.json
+
+# Local environment variables and secret files.
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/secrets.*.json
+
+# Azure CLI authentication and IDE deployment metadata.
+.azure/
+**/Properties/PublishProfiles/
+**/Properties/ServiceDependencies/
+**/Properties/serviceDependencies*.json
+
+# Additional certificate and private-key formats.
+*.p12
+*.key
+*.pem

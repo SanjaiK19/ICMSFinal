@@ -1,8 +1,62 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Insurance, made clearer";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container-xl cs-home">
+    <section class="cs-home-hero">
+        <div>
+            <p class="cs-eyebrow">ClaimSphere · Insurance services</p>
+            <h1>Clearer steps for life’s unexpected moments.</h1>
+            <p>
+                Keep policy information and claim progress together, with a straightforward place to manage each step.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary px-4">Go to dashboard</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-primary px-4">Sign in to ClaimSphere</a>
+                }
+                <a asp-controller="Home" asp-action="Privacy" class="btn btn-outline-primary px-4">Privacy information</a>
+            </div>
+        </div>
+        <aside class="cs-home-note">
+            <strong>Know where things stand.</strong>
+            <p>Review policy details, submit claims, and follow decisions from one organized workspace.</p>
+        </aside>
+    </section>
+
+    <section class="mt-5" aria-labelledby="home-features">
+        <div class="cs-page-header mb-3">
+            <div>
+                <p class="cs-eyebrow mb-1">One connected workspace</p>
+                <h2 id="home-features" class="h3 fw-bold mb-0">Designed around the claim journey</h2>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <article class="cs-feature">
+                    <span class="cs-feature-index">01 / POLICIES</span>
+                    <h3 class="h5 fw-bold">Understand your cover</h3>
+                    <p>Find policy details and coverage information without searching through separate records.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="cs-feature">
+                    <span class="cs-feature-index">02 / CLAIMS</span>
+                    <h3 class="h5 fw-bold">Submit with confidence</h3>
+                    <p>Keep claim details and supporting documents together as you move through submission.</p>
+                </article>
+            </div>
+            <div class="col-md-4">
+                <article class="cs-feature">
+                    <span class="cs-feature-index">03 / UPDATES</span>
+                    <h3 class="h5 fw-bold">Follow each decision</h3>
+                    <p>See the latest claim status and the next step from your account dashboard.</p>
+                </article>
+            </div>
+        </div>
+    </section>
 </div>
